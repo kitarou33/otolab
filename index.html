@@ -265,6 +265,52 @@ h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--am
 .pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--rose);margin-right:7px;animation:pulse 1.2s ease infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
 
+/* ===== コード進行 ===== */
+.prog-ctrl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+.prog-ctrl label{font-size:13px;color:var(--muted)}
+.mono-label{font-family:var(--font-mono);color:var(--amber);font-size:14px;display:inline-block;min-width:34px;text-align:center}
+.prog-ctrl input[type=range]{
+  -webkit-appearance:none;appearance:none;width:160px;height:4px;
+  border-radius:2px;background:var(--line);cursor:pointer;
+}
+.prog-ctrl input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--amber);border:none;
+}
+.prog-ctrl input[type=range]::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;background:var(--amber);border:none;
+}
+.prog-group{font-family:var(--font-display);font-weight:700;font-size:14px;color:var(--teal);letter-spacing:.05em;margin:22px 0 10px}
+.prog-group:first-child{margin-top:0}
+.prog-item{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.prog-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.prog-name{font-family:var(--font-display);font-weight:700;font-size:15.5px}
+.prog-degrees{font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}
+.prog-play{
+  margin-left:auto;background:var(--amber);border:none;color:#1a1408;
+  font-family:var(--font-display);font-weight:700;font-size:13px;
+  border-radius:999px;padding:6px 18px;transition:filter .12s,transform .1s;
+}
+.prog-play:hover{filter:brightness(1.08)}
+.prog-play:active{transform:scale(.96)}
+.prog-play.playing{background:var(--rose);color:#fff}
+.prog-desc{font-size:12.5px;color:var(--muted);margin-top:5px}
+.prog-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pchip{
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  color:var(--ink);padding:5px 11px;text-align:center;min-width:56px;
+  transition:border-color .1s,background .1s;
+}
+.pchip:hover{border-color:var(--amber)}
+.pchip .pc-name{font-family:var(--font-mono);font-size:13.5px;display:block;line-height:1.3}
+.pchip .pc-deg{font-size:10px;color:var(--muted);display:block;line-height:1.3}
+.pchip.now{background:var(--amber);border-color:var(--amber)}
+.pchip.now .pc-name{color:#1a1408;font-weight:600}
+.pchip.now .pc-deg{color:#6b5518}
+@media (max-width:560px){
+  .prog-play{margin-left:0;width:100%}
+}
+
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-align:center;padding:22px 20px 30px}
 
 @media (max-width:560px){
@@ -291,6 +337,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-a
     </div>
     <nav role="tablist" aria-label="メインメニュー">
       <button class="tab-btn" role="tab" aria-selected="true" data-tab="chords">コードを聴く</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="prog">コード進行</button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="glossary">用語集</button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="vocal">ボーカル音程</button>
     </nav>
@@ -341,6 +388,31 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-a
         <button class="play-btn ghost" id="playArp">1音ずつ聴く</button>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ============ コード進行 ============ -->
+<section id="tab-prog" class="tab-panel" role="tabpanel">
+  <div class="card">
+    <h2>再生のせってい</h2>
+    <p class="hint">キーを変えると、下の進行がすべてそのキーのコード名に置きかわります。同じ進行でもキーで高さが変わるだけで、コードどうしの関係(ディグリー)は同じです。</p>
+    <p class="subhead">キー</p>
+    <div class="chip-row" id="progKeyRow"></div>
+    <p class="subhead">楽器</p>
+    <div class="chip-row" id="progInstRow"></div>
+    <p class="subhead">鳴らし方</p>
+    <div class="chip-row" id="progPatRow"></div>
+    <div class="prog-ctrl">
+      <label for="bpmSlider">テンポ <span class="mono-label" id="bpmLabel">100</span> BPM</label>
+      <input type="range" id="bpmSlider" min="60" max="180" step="5" value="100">
+      <button class="chip" id="progLoopBtn">ループ: オフ</button>
+      <button class="play-btn ghost" id="progStopAll">■ 停止</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>よくあるコード進行</h2>
+    <p class="hint">名前のついた定番進行を集めました。「▶ 再生」で進行全体を(1コード=1小節で)再生、コード名をタップすると1つずつ確かめられます。</p>
+    <div id="progList"></div>
   </div>
 </section>
 
@@ -666,7 +738,7 @@ document.getElementById("instRow").addEventListener("click", e => {
   const btn = e.target.closest(".inst-btn");
   if(!btn) return;
   curInst = btn.dataset.inst;
-  document.querySelectorAll(".inst-btn").forEach(b => b.classList.toggle("on", b === btn));
+  syncInstUI();
   playCurrentChord();
 });
 updateChord();
@@ -979,6 +1051,213 @@ function autoCorrelate(buf, sampleRate){
   return f;
 }
 
+/* ================= コード進行 ================= */
+const PROG_GROUPS = [
+  {group:"Ⅰ(トニック)から始まる進行", items:[
+    {name:"スリーコード", degrees:"Ⅰ→Ⅳ→Ⅴ→Ⅰ", desc:"主要三和音だけの基本形。童謡からロックンロールまで、あらゆる曲の土台。",
+      chords:[[0,"maj","Ⅰ"],[5,"maj","Ⅳ"],[7,"maj","Ⅴ"],[0,"maj","Ⅰ"]]},
+    {name:"ポップパンク進行", degrees:"Ⅰ→Ⅴ→Ⅵm→Ⅳ", desc:"明るく前向きで力強い。世界中のヒット曲で数えきれないほど使われる万能進行。",
+      chords:[[0,"maj","Ⅰ"],[7,"maj","Ⅴ"],[9,"min","Ⅵm"],[5,"maj","Ⅳ"]]},
+    {name:"カノン進行", degrees:"Ⅰ→Ⅴ→Ⅵm→Ⅲm→Ⅳ→Ⅰ→Ⅳ→Ⅴ", desc:"パッヘルベルの『カノン』由来。じわじわと感動が高まる、卒業ソングや感動系バラードの定番。",
+      chords:[[0,"maj","Ⅰ"],[7,"maj","Ⅴ"],[9,"min","Ⅵm"],[4,"min","Ⅲm"],[5,"maj","Ⅳ"],[0,"maj","Ⅰ"],[5,"maj","Ⅳ"],[7,"maj","Ⅴ"]]},
+    {name:"循環進行(1625)", degrees:"Ⅰ→Ⅵm→Ⅱm→Ⅴ7", desc:"最後のⅤ7が先頭のⅠに戻りたがるので、何周でも回れる「循環コード」。ジャズや昭和歌謡の定番。",
+      chords:[[0,"maj","Ⅰ"],[9,"min","Ⅵm"],[2,"min","Ⅱm"],[7,"7","Ⅴ7"]]},
+    {name:"スタンド・バイ・ミー進行", degrees:"Ⅰ→Ⅵm→Ⅳ→Ⅴ", desc:"50〜60年代オールディーズの王道。素直でどこか懐かしい響き。",
+      chords:[[0,"maj","Ⅰ"],[9,"min","Ⅵm"],[5,"maj","Ⅳ"],[7,"maj","Ⅴ"]]},
+  ]},
+  {group:"Ⅳ(サブドミナント)から始まる進行", items:[
+    {name:"王道進行", degrees:"Ⅳ→Ⅴ→Ⅲm→Ⅵm", desc:"J-POPのサビといえばこれ。切なさと盛り上がりを両立する、日本のポップスの代名詞。",
+      chords:[[5,"maj","Ⅳ"],[7,"maj","Ⅴ"],[4,"min","Ⅲm"],[9,"min","Ⅵm"]]},
+    {name:"王道進行(セブンス版)", degrees:"ⅣM7→Ⅴ7→Ⅲm7→Ⅵm7", desc:"王道進行の各コードに7thを重ねた、おしゃれで大人な響きのバージョン。",
+      chords:[[5,"maj7","ⅣM7"],[7,"7","Ⅴ7"],[4,"m7","Ⅲm7"],[9,"m7","Ⅵm7"]]},
+    {name:"丸サ進行", degrees:"ⅣM7→Ⅲ7→Ⅵm7→Ⅰ7", desc:"都会的でジャジー、少しアンニュイ。ネオシティポップで大流行した進行。",
+      chords:[[5,"maj7","ⅣM7"],[4,"7","Ⅲ7"],[9,"m7","Ⅵm7"],[0,"7","Ⅰ7"]]},
+  ]},
+  {group:"Ⅵm(マイナー)から始まる進行", items:[
+    {name:"小室進行", degrees:"Ⅵm→Ⅳ→Ⅴ→Ⅰ", desc:"切なさと疾走感を併せ持つ、90年代以降のJ-POPを象徴する進行。",
+      chords:[[9,"min","Ⅵm"],[5,"maj","Ⅳ"],[7,"maj","Ⅴ"],[0,"maj","Ⅰ"]]},
+    {name:"哀愁進行(6415)", degrees:"Ⅵm→Ⅳ→Ⅰ→Ⅴ", desc:"物悲しくドラマチック。切ないバラードから洋楽のEDMまで幅広く使われる。",
+      chords:[[9,"min","Ⅵm"],[5,"maj","Ⅳ"],[0,"maj","Ⅰ"],[7,"maj","Ⅴ"]]},
+  ]},
+  {group:"ジャズ・ブルース系", items:[
+    {name:"ツーファイブワン", degrees:"Ⅱm7→Ⅴ7→ⅠM7", desc:"ジャズの基本にして最重要の進行。Ⅴ7からⅠへの強い解決感が気持ちいい。",
+      chords:[[2,"m7","Ⅱm7"],[7,"7","Ⅴ7"],[0,"maj7","ⅠM7"]]},
+    {name:"12小節ブルース", degrees:"Ⅰ7→Ⅳ7→Ⅴ7 の12小節パターン", desc:"ブルースとロックンロールの共通言語。全部セブンスコードで泥くさく響くのが特徴。",
+      chords:[[0,"7","Ⅰ7"],[0,"7","Ⅰ7"],[0,"7","Ⅰ7"],[0,"7","Ⅰ7"],[5,"7","Ⅳ7"],[5,"7","Ⅳ7"],[0,"7","Ⅰ7"],[0,"7","Ⅰ7"],[7,"7","Ⅴ7"],[5,"7","Ⅳ7"],[0,"7","Ⅰ7"],[7,"7","Ⅴ7"]]},
+    {name:"ロック進行(♭Ⅶ)", degrees:"Ⅰ→♭Ⅶ→Ⅳ→Ⅰ", desc:"キーの外から♭Ⅶを借りてくる、力強く開放的なロックの定番サウンド。",
+      chords:[[0,"maj","Ⅰ"],[10,"maj","♭Ⅶ"],[5,"maj","Ⅳ"],[0,"maj","Ⅰ"]]},
+  ]},
+];
+
+let progKey = 0, progPattern = "hold", progLoopOn = false;
+let progState = null; // {timeouts, btn, chips}
+
+const typeById = id => CHORD_TYPES.find(t => t.id === id);
+const bpmSlider = document.getElementById("bpmSlider");
+const bpmLabel = document.getElementById("bpmLabel");
+bpmSlider.addEventListener("input", () => { bpmLabel.textContent = bpmSlider.value; });
+
+/* 楽器・パターンに応じて1小節ぶんのコードを鳴らす */
+function playChordSound(rootPc, typeId, barSec, pattern){
+  ensureCtx();
+  const t = ctx.currentTime + 0.02;
+  const iv = typeById(typeId).intervals;
+  const hit = (at, d, v) => {
+    if(curInst === "piano"){
+      pianoNote(midiToFreq(48 + rootPc), at, d, 0.4 * v);
+      chordMidis(rootPc, iv, 60).forEach(m => pianoNote(midiToFreq(m), at, d, 0.34 * v));
+    }else if(curInst === "guitar"){
+      const ms = chordMidis(rootPc, iv, 48);
+      [...ms, ms[0] + 12].forEach((m, i) => guitarNote(midiToFreq(m), at + i * 0.045, 0.4 * v));
+    }else{
+      bassNote(midiToFreq(36 + rootPc), at, Math.min(d, 1.6), 0.75 * v);
+    }
+  };
+  if(pattern === "beat"){
+    const q = barSec / 4;
+    for(let k = 0; k < 4; k++) hit(t + k * q, Math.max(q * 0.9, 0.35), k === 0 ? 1 : 0.72);
+  }else if(pattern === "arp"){
+    const base = curInst === "bass" ? 36 : curInst === "guitar" ? 48 : 60;
+    const ms = chordMidis(rootPc, iv, base);
+    const seq = [...ms, ms[0] + 12];
+    const e = barSec / 8;
+    for(let k = 0; k < 8; k++){
+      const m = seq[k % seq.length];
+      if(curInst === "piano") pianoNote(midiToFreq(m), t + k * e, e * 1.8, 0.42);
+      else if(curInst === "guitar") guitarNote(midiToFreq(m), t + k * e, 0.45);
+      else bassNote(midiToFreq(m), t + k * e, Math.min(e * 1.6, 1.4), 0.7);
+    }
+  }else{ // hold
+    hit(t, Math.min(barSec * 0.95, 2.8), 1);
+  }
+}
+
+function stopProgression(){
+  if(!progState) return;
+  progState.timeouts.forEach(clearTimeout);
+  progState.btn.textContent = "▶ 再生";
+  progState.btn.classList.remove("playing");
+  progState.chips.forEach(c => c.classList.remove("now"));
+  progState = null;
+}
+
+function playProgression(item, btn, chips){
+  const wasThis = progState && progState.btn === btn;
+  stopProgression();
+  if(wasThis) return; // 同じボタンをもう一度押したら停止だけする
+  ensureCtx();
+  btn.textContent = "■ 停止";
+  btn.classList.add("playing");
+  progState = {timeouts: [], btn, chips};
+  const runOnce = () => {
+    const barMs = 4 * 60000 / parseInt(bpmSlider.value, 10); // 1コード=1小節(4拍)
+    item.chords.forEach((ch, i) => {
+      progState.timeouts.push(setTimeout(() => {
+        chips.forEach(c => c.classList.remove("now"));
+        chips[i].classList.add("now");
+        playChordSound(ch[0], ch[1], barMs / 1000, progPattern);
+      }, i * barMs));
+    });
+    progState.timeouts.push(setTimeout(() => {
+      if(progLoopOn) runOnce();       // ループ時はBPM変更も次の周から反映
+      else stopProgression();
+    }, item.chords.length * barMs));
+  };
+  runOnce();
+}
+
+/* --- 進行タブのUI --- */
+NOTE_NAMES.forEach((n, i) => {
+  const b = document.createElement("button");
+  b.className = "chip mono" + (i === 0 ? " on" : "");
+  b.textContent = n;
+  b.addEventListener("click", () => {
+    progKey = i;
+    document.querySelectorAll("#progKeyRow .chip").forEach((el, k) => el.classList.toggle("on", k === i));
+    renderProgs();
+  });
+  document.getElementById("progKeyRow").appendChild(b);
+});
+
+const PROG_INSTS = [["piano","ピアノ"],["guitar","ギター"],["bass","ベース"]];
+PROG_INSTS.forEach(([id, label]) => {
+  const b = document.createElement("button");
+  b.className = "chip" + (id === curInst ? " on" : "");
+  b.dataset.inst = id;
+  b.textContent = label;
+  b.addEventListener("click", () => { curInst = id; syncInstUI(); });
+  document.getElementById("progInstRow").appendChild(b);
+});
+function syncInstUI(){
+  document.querySelectorAll("#progInstRow .chip").forEach(el => el.classList.toggle("on", el.dataset.inst === curInst));
+  document.querySelectorAll(".inst-btn").forEach(el => el.classList.toggle("on", el.dataset.inst === curInst));
+}
+
+const PROG_PATTERNS = [["hold","のばす(全音符)"],["beat","4分で刻む"],["arp","アルペジオ"]];
+PROG_PATTERNS.forEach(([id, label]) => {
+  const b = document.createElement("button");
+  b.className = "chip" + (id === progPattern ? " on" : "");
+  b.textContent = label;
+  b.addEventListener("click", () => {
+    progPattern = id;
+    document.querySelectorAll("#progPatRow .chip").forEach(el => el.classList.toggle("on", el === b));
+  });
+  document.getElementById("progPatRow").appendChild(b);
+});
+
+document.getElementById("progLoopBtn").addEventListener("click", e => {
+  progLoopOn = !progLoopOn;
+  e.currentTarget.textContent = "ループ: " + (progLoopOn ? "オン" : "オフ");
+  e.currentTarget.classList.toggle("on", progLoopOn);
+});
+document.getElementById("progStopAll").addEventListener("click", stopProgression);
+
+function renderProgs(){
+  stopProgression();
+  const list = document.getElementById("progList");
+  list.innerHTML = "";
+  PROG_GROUPS.forEach(g => {
+    const h = document.createElement("p");
+    h.className = "prog-group";
+    h.textContent = g.group;
+    list.appendChild(h);
+    g.items.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "prog-item";
+      const head = document.createElement("div");
+      head.className = "prog-head";
+      head.innerHTML = `<span class="prog-name">${item.name}</span><span class="prog-degrees">${item.degrees}</span>`;
+      const playBtn = document.createElement("button");
+      playBtn.className = "prog-play";
+      playBtn.textContent = "▶ 再生";
+      head.appendChild(playBtn);
+      div.appendChild(head);
+      const desc = document.createElement("p");
+      desc.className = "prog-desc";
+      desc.textContent = item.desc;
+      div.appendChild(desc);
+      const chipsWrap = document.createElement("div");
+      chipsWrap.className = "prog-chips";
+      const chips = item.chords.map(ch => {
+        const c = document.createElement("button");
+        c.className = "pchip";
+        c.innerHTML = `<span class="pc-name">${NOTE_NAMES[(progKey + ch[0]) % 12]}${typeById(ch[1]).suffix}</span><span class="pc-deg">${ch[2]}</span>`;
+        c.addEventListener("click", () => playChordSound((progKey + ch[0]) % 12, ch[1], 1.8, "hold"));
+        chipsWrap.appendChild(c);
+        return c;
+      });
+      div.appendChild(chipsWrap);
+      playBtn.addEventListener("click", () => {
+        // キーぶんずらしたコードで再生
+        const shifted = {chords: item.chords.map(ch => [(progKey + ch[0]) % 12, ch[1], ch[2]])};
+        playProgression(shifted, playBtn, chips);
+      });
+      list.appendChild(div);
+    });
+  });
+}
+renderProgs();
+
 /* ================= タブ切り替え ================= */
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -987,6 +1266,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
       p.classList.toggle("active", p.id === "tab-" + btn.dataset.tab));
     if(btn.dataset.tab !== "vocal" && micStream) stopMic();
     if(ctx && refPlaying && btn.dataset.tab !== "vocal") stopRef();
+    if(btn.dataset.tab !== "prog") stopProgression();
   });
 });
 
