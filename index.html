@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#141821">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="おとラボ">
+<title>おとラボ — 音楽理論・コード・ボーカル音程の練習室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#141821;
+  --panel:#1d2330;
+  --panel2:#232b3b;
+  --ink:#f2eee3;
+  --muted:#8b93a5;
+  --amber:#f0b54a;
+  --amber-deep:#c98d1e;
+  --rose:#e4707e;
+  --teal:#5fc4b8;
+  --line:#2e3648;
+  --key-white:#ece7d8;
+  --key-black:#12151c;
+  --radius:14px;
+  --font-display:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --font-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  line-height:1.7;
+  min-height:100vh;
+}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:4px}
+
+/* ===== header ===== */
+header{
+  border-bottom:1px solid var(--line);
+  background:
+    radial-gradient(ellipse 600px 220px at 15% -40%, rgba(240,181,74,.16), transparent 70%),
+    var(--panel);
+  padding:28px 20px 0;
+}
+.head-inner{max-width:980px;margin:0 auto}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+h1{
+  font-family:var(--font-display);
+  font-weight:900;
+  font-size:clamp(26px,4.5vw,36px);
+  letter-spacing:.04em;
+}
+h1 .dot{color:var(--amber)}
+.tagline{color:var(--muted);font-size:14px}
+.vol-ctl{
+  display:flex;align-items:center;gap:9px;margin-left:auto;
+  background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+  padding:7px 14px;
+}
+.vol-ctl svg{width:19px;height:19px;stroke:var(--amber);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.vol-ctl input[type=range]{
+  -webkit-appearance:none;appearance:none;width:120px;height:4px;
+  border-radius:2px;background:var(--line);cursor:pointer;
+}
+.vol-ctl input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--amber);border:none;
+}
+.vol-ctl input[type=range]::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;background:var(--amber);border:none;
+}
+#volLabel{font-family:var(--font-mono);font-size:12px;color:var(--muted);min-width:40px;text-align:right}
+@media (max-width:680px){
+  .vol-ctl{margin-left:0;width:100%;justify-content:center;margin-top:4px}
+  .vol-ctl input[type=range]{flex:1;max-width:260px}
+}
+nav{display:flex;gap:4px;margin-top:20px;overflow-x:auto}
+.tab-btn{
+  background:none;border:none;color:var(--muted);
+  font-family:var(--font-display);font-weight:700;font-size:15px;
+  padding:10px 18px 12px;border-bottom:3px solid transparent;
+  white-space:nowrap;transition:color .15s;
+}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn[aria-selected="true"]{color:var(--amber);border-bottom-color:var(--amber)}
+
+/* ===== layout ===== */
+main{max-width:980px;margin:0 auto;padding:28px 20px 80px}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fadein .25s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px;
+  margin-bottom:20px;
+}
+h2{
+  font-family:var(--font-display);font-weight:700;font-size:19px;
+  margin-bottom:6px;display:flex;align-items:center;gap:10px;
+}
+h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber);flex:none}
+.hint{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+
+/* ===== chips / buttons ===== */
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+  border-radius:999px;padding:7px 15px;font-size:14px;font-weight:500;
+  transition:border-color .12s, background .12s, transform .1s;
+}
+.chip:hover{border-color:var(--amber)}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--amber);border-color:var(--amber);color:#1a1408;font-weight:700}
+.chip.mono{font-family:var(--font-mono)}
+.subhead{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em;margin:18px 0 8px}
+.subhead:first-of-type{margin-top:0}
+
+/* instrument selector */
+.inst-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.inst-btn{
+  background:var(--panel2);border:1.5px solid var(--line);border-radius:var(--radius);
+  color:var(--ink);padding:14px 8px;text-align:center;
+  transition:border-color .12s, background .12s;
+}
+.inst-btn .inst-icon{display:block;margin:0 auto 6px;width:34px;height:34px;stroke:var(--muted);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .12s}
+.inst-btn .inst-name{font-family:var(--font-display);font-weight:700;font-size:15px}
+.inst-btn .inst-sub{font-size:11.5px;color:var(--muted)}
+.inst-btn:hover{border-color:var(--amber)}
+.inst-btn.on{border-color:var(--amber);background:rgba(240,181,74,.1)}
+.inst-btn.on .inst-icon{stroke:var(--amber)}
+
+/* chord display */
+.chord-stage{
+  background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 20px 26px;text-align:center;margin-top:18px;
+}
+.chord-name{
+  font-family:var(--font-mono);font-weight:600;
+  font-size:clamp(36px,7vw,52px);line-height:1.15;color:var(--amber);
+}
+.chord-yomi{font-size:14px;color:var(--muted);margin-bottom:4px}
+.chord-notes{font-family:var(--font-mono);font-size:15px;margin:6px 0 2px}
+.chord-notes .doremi{color:var(--teal);font-family:var(--font-body);font-size:13.5px;margin-left:8px}
+.chord-desc{font-size:13.5px;color:var(--muted);max-width:520px;margin:4px auto 0}
+
+/* keyboard */
+.kbd-wrap{margin:20px auto 0;max-width:640px}
+.kbd{position:relative;height:150px;display:flex;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.wkey{
+  flex:1;background:var(--key-white);border-right:1px solid #c9c2ad;position:relative;
+  transition:background .12s;
+}
+.wkey:last-child{border-right:none}
+.wkey.on{background:var(--amber)}
+.wkey .klabel{
+  position:absolute;bottom:6px;left:50%;transform:translateX(-50%);
+  font-family:var(--font-mono);font-size:10px;color:#7a7460;
+}
+.wkey.on .klabel{color:#1a1408;font-weight:600}
+.bkey{
+  position:absolute;top:0;width:4.2%;height:60%;background:var(--key-black);
+  border-radius:0 0 4px 4px;z-index:2;border:1px solid #000;border-top:none;
+  transition:background .12s;
+}
+.bkey.on{background:var(--amber-deep)}
+
+/* play buttons */
+.play-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.play-btn{
+  font-family:var(--font-display);font-weight:700;font-size:16px;
+  background:var(--amber);color:#1a1408;border:none;border-radius:999px;
+  padding:12px 30px;transition:transform .1s, filter .12s;
+}
+.play-btn:hover{filter:brightness(1.08)}
+.play-btn:active{transform:scale(.96)}
+.play-btn.ghost{background:transparent;color:var(--amber);border:1.5px solid var(--amber)}
+
+/* ===== glossary ===== */
+.gsearch{
+  width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+  color:var(--ink);font-family:var(--font-body);font-size:15px;padding:11px 20px;
+  margin-bottom:14px;
+}
+.gsearch::placeholder{color:var(--muted)}
+.gsearch:focus{outline:2px solid var(--amber);outline-offset:1px}
+.gloss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:18px}
+.gcard{
+  background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;display:flex;flex-direction:column;gap:6px;
+}
+.gcard .gterm{font-family:var(--font-display);font-weight:700;font-size:16px}
+.gcard .gyomi{font-size:11.5px;color:var(--muted);margin-left:6px;font-weight:400}
+.gcard .gcat{
+  align-self:flex-start;font-size:10.5px;font-weight:700;letter-spacing:.06em;
+  color:var(--teal);border:1px solid rgba(95,196,184,.4);border-radius:999px;padding:1px 9px;
+}
+.gcard .gdesc{font-size:13.5px;color:#c9cedb}
+.gplay{
+  align-self:flex-start;margin-top:4px;
+  background:none;border:1px solid var(--amber);color:var(--amber);
+  border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:700;
+  transition:background .12s,color .12s;
+}
+.gplay:hover{background:var(--amber);color:#1a1408}
+.gempty{color:var(--muted);text-align:center;padding:30px 0;display:none}
+
+/* ===== vocal ===== */
+.note-grid{display:grid;grid-template-columns:56px 1fr;gap:8px;align-items:center}
+.oct-label{font-family:var(--font-mono);font-size:12px;color:var(--muted);text-align:right;padding-right:4px}
+.note-row{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.note-btn{
+  background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+  border-radius:6px;padding:7px 0;font-family:var(--font-mono);font-size:11px;
+  transition:background .1s,border-color .1s;
+}
+.note-btn:hover{border-color:var(--amber)}
+.note-btn.playing{background:var(--amber);color:#1a1408;border-color:var(--amber);font-weight:600}
+.note-btn.sharp{background:#181d28;color:var(--muted)}
+.note-btn.sharp:hover{color:var(--ink)}
+.range-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.range-legend .swatch{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.note-btn.rng-m{box-shadow:inset 0 -3px 0 rgba(95,196,184,.7)}
+.note-btn.rng-f{box-shadow:inset 0 3px 0 rgba(228,112,126,.7)}
+.note-btn.rng-m.rng-f{box-shadow:inset 0 3px 0 rgba(228,112,126,.7),inset 0 -3px 0 rgba(95,196,184,.7)}
+.stop-row{margin-top:14px;text-align:center}
+
+/* tuner */
+.tuner{
+  background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px 20px;text-align:center;
+}
+.mic-btn{
+  font-family:var(--font-display);font-weight:700;font-size:16px;
+  background:var(--rose);color:#fff;border:none;border-radius:999px;
+  padding:12px 32px;transition:filter .12s,transform .1s;
+}
+.mic-btn:hover{filter:brightness(1.08)}
+.mic-btn:active{transform:scale(.96)}
+.mic-btn.listening{background:var(--panel);border:1.5px solid var(--rose);color:var(--rose)}
+.tuner-note{
+  font-family:var(--font-mono);font-weight:600;font-size:clamp(48px,9vw,72px);
+  line-height:1.1;margin-top:10px;min-height:1.1em;color:var(--teal);
+}
+.tuner-sub{font-family:var(--font-mono);font-size:14px;color:var(--muted);min-height:1.5em}
+.gauge-wrap{max-width:360px;margin:8px auto 0}
+.gauge-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:var(--font-mono);max-width:360px;margin:2px auto 0}
+.tuner-status{font-size:13px;color:var(--muted);margin-top:12px;min-height:1.5em}
+.level-wrap{max-width:280px;height:7px;background:var(--line);border-radius:4px;margin:16px auto 0;overflow:hidden}
+.level-bar{height:100%;width:0%;background:var(--muted);border-radius:4px;transition:width .08s linear,background .15s}
+.level-bar.ok{background:var(--teal)}
+.level-label{font-size:11px;color:var(--muted);margin-top:5px}
+.pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--rose);margin-right:7px;animation:pulse 1.2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-align:center;padding:22px 20px 30px}
+
+@media (max-width:560px){
+  .inst-row{grid-template-columns:1fr}
+  .inst-btn{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px}
+  .inst-btn .inst-icon{margin:0}
+  .note-row{grid-template-columns:repeat(6,1fr)}
+  .note-grid{grid-template-columns:44px 1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="brand">
+      <h1>おとラボ<span class="dot">.</span></h1>
+      <p class="tagline">音楽理論・コード・ボーカル音程の練習室</p>
+      <div class="vol-ctl">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9c1.2 1 1.2 5 0 6"/><path d="M18.5 6.5c2.5 2.5 2.5 8.5 0 11"/></svg>
+        <input type="range" id="volSlider" min="0" max="100" value="50" aria-label="音量">
+        <span id="volLabel">50%</span>
+      </div>
+    </div>
+    <nav role="tablist" aria-label="メインメニュー">
+      <button class="tab-btn" role="tab" aria-selected="true" data-tab="chords">コードを聴く</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="glossary">用語集</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="vocal">ボーカル音程</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ コードを聴く ============ -->
+<section id="tab-chords" class="tab-panel active" role="tabpanel">
+  <div class="card">
+    <h2>楽器をえらぶ</h2>
+    <p class="hint">同じコードでも楽器によって響きが変わります。聴きくらべてみましょう。</p>
+    <div class="inst-row" id="instRow">
+      <button class="inst-btn on" data-inst="piano">
+        <svg class="inst-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="8" y1="5" x2="8" y2="19"/><line x1="13" y1="5" x2="13" y2="19"/><line x1="18" y1="5" x2="18" y2="19"/><line x1="6.5" y1="5" x2="6.5" y2="12"/><line x1="11.5" y1="5" x2="11.5" y2="12"/><line x1="16.5" y1="5" x2="16.5" y2="12"/></svg>
+        <span><span class="inst-name">ピアノ</span><br><span class="inst-sub">和音を同時に鳴らす</span></span>
+      </button>
+      <button class="inst-btn" data-inst="guitar">
+        <svg class="inst-icon" viewBox="0 0 24 24"><circle cx="9" cy="15" r="5.5"/><line x1="12.5" y1="11.5" x2="20" y2="4"/><line x1="19" y1="3" x2="21" y2="5"/><circle cx="9" cy="15" r="1.4"/></svg>
+        <span><span class="inst-name">ギター</span><br><span class="inst-sub">弦をジャラーンとかき鳴らす</span></span>
+      </button>
+      <button class="inst-btn" data-inst="bass">
+        <svg class="inst-icon" viewBox="0 0 24 24"><path d="M4 18c0-4 3-7 8-7s8-3 8-7"/><circle cx="4" cy="18" r="2.2"/><path d="M4 18v3"/></svg>
+        <span><span class="inst-name">ベース</span><br><span class="inst-sub">低い音で1音ずつたどる</span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>コードをえらぶ</h2>
+    <p class="hint">まずは「よく使うコード」から。ルート(根音)と種類を自由に組み合わせることもできます。</p>
+    <p class="subhead">よく使うコード</p>
+    <div class="chip-row" id="presetRow"></div>
+    <p class="subhead">ルート(根音)</p>
+    <div class="chip-row" id="rootRow"></div>
+    <p class="subhead">コードの種類</p>
+    <div class="chip-row" id="typeRow"></div>
+
+    <div class="chord-stage">
+      <p class="chord-yomi" id="chordYomi"></p>
+      <div class="chord-name" id="chordName">C</div>
+      <p class="chord-notes" id="chordNotes"></p>
+      <p class="chord-desc" id="chordDesc"></p>
+      <div class="kbd-wrap"><div class="kbd" id="kbd" aria-hidden="true"></div></div>
+      <div class="play-row">
+        <button class="play-btn" id="playChord">♪ 鳴らす</button>
+        <button class="play-btn ghost" id="playArp">1音ずつ聴く</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 用語集 ============ -->
+<section id="tab-glossary" class="tab-panel" role="tabpanel">
+  <div class="card">
+    <h2>音楽用語集</h2>
+    <p class="hint">むずかしい言葉をやさしく説明します。「♪ 聴いてみる」がある用語は、実際の音で確かめられます。</p>
+    <input type="search" class="gsearch" id="gsearch" placeholder="用語をさがす(例: コード、スケール、裏声)">
+    <div class="chip-row" id="gcatRow"></div>
+    <div class="gloss-grid" id="glossGrid"></div>
+    <p class="gempty" id="gempty">見つかりませんでした。別の言葉でさがしてみてください。</p>
+  </div>
+</section>
+
+<!-- ============ ボーカル音程 ============ -->
+<section id="tab-vocal" class="tab-panel" role="tabpanel">
+  <div class="card">
+    <h2>基準の音を鳴らす</h2>
+    <p class="hint">ボタンを押すと音が鳴り続けます。声を重ねてぴったり合わせる練習をしましょう。もう一度押すか「止める」で停止します。C4は「真ん中のド」です。</p>
+    <div class="note-grid" id="refGrid"></div>
+    <div class="range-legend">
+      <span><span class="swatch" style="background:rgba(95,196,184,.7)"></span>男性の一般的な声域のめやす (E2〜E4)</span>
+      <span><span class="swatch" style="background:rgba(228,112,126,.7)"></span>女性の一般的な声域のめやす (A3〜A5)</span>
+    </div>
+    <div class="stop-row"><button class="play-btn ghost" id="refStop">■ 止める</button></div>
+  </div>
+
+  <div class="card">
+    <h2>自分の声の高さをはかる</h2>
+    <p class="hint">マイクの使用を許可して、「アー」と声をのばしてみてください。いまの声がどの音かをリアルタイムで表示します。静かな場所がおすすめです。</p>
+    <div class="tuner">
+      <button class="mic-btn" id="micBtn">● マイクで判定をはじめる</button>
+      <div class="tuner-note" id="tunerNote">—</div>
+      <p class="tuner-sub" id="tunerSub">&nbsp;</p>
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 360 110" width="100%" aria-hidden="true">
+          <path d="M 20 100 A 160 160 0 0 1 340 100" fill="none" stroke="var(--line)" stroke-width="8" stroke-linecap="round"/>
+          <line x1="180" y1="100" x2="180" y2="18" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 4"/>
+          <line id="needle" x1="180" y1="100" x2="180" y2="26" stroke="var(--amber)" stroke-width="4" stroke-linecap="round" style="transition:transform .1s linear;transform-origin:180px 100px"/>
+          <circle cx="180" cy="100" r="7" fill="var(--amber)"/>
+        </svg>
+        <div class="gauge-labels"><span>♭ 低め (-50)</span><span>ぴったり</span><span>高め (+50) ♯</span></div>
+      </div>
+      <div class="level-wrap"><div class="level-bar" id="levelBar"></div></div>
+      <p class="level-label">マイク入力レベル(声を出すと伸びます。動かないときはPC/端末のマイク設定を確認)</p>
+      <p class="tuner-status" id="tunerStatus">マイクは判定中のみ使用し、録音や送信はしません。</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>おとラボ — ブラウザだけで動く音楽練習アプリ。音が鳴らないときは端末のマナーモード・音量を確認してください。</footer>
+
+<script>
+"use strict";
+
+/* ================= 基礎データ ================= */
+const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const DOREMI = ["ド","ド♯","レ","レ♯","ミ","ファ","ファ♯","ソ","ソ♯","ラ","ラ♯","シ"];
+const ROOT_YOMI = {C:"シー","C#":"シーシャープ",D:"ディー","D#":"ディーシャープ",E:"イー",F:"エフ","F#":"エフシャープ",G:"ジー","G#":"ジーシャープ",A:"エー","A#":"エーシャープ",B:"ビー"};
+
+const midiToFreq = m => 440 * Math.pow(2, (m - 69) / 12);
+const midiName = m => NOTE_NAMES[m % 12] + (Math.floor(m / 12) - 1);
+
+const CHORD_TYPES = [
+  {id:"maj",  label:"メジャー",   suffix:"",     yomi:"メジャー",       intervals:[0,4,7],    desc:"明るく安定した、いちばん基本の響き。ポップスの土台。"},
+  {id:"min",  label:"マイナー",   suffix:"m",    yomi:"マイナー",       intervals:[0,3,7],    desc:"少し暗く、切ない響き。3度が半音下がるだけで表情が変わる。"},
+  {id:"7",    label:"セブンス",   suffix:"7",    yomi:"セブンス",       intervals:[0,4,7,10], desc:"ちょっとブルージーで「次のコードに進みたい」落ち着かない響き。"},
+  {id:"maj7", label:"メジャー7",  suffix:"M7",   yomi:"メジャーセブンス", intervals:[0,4,7,11], desc:"おしゃれで浮遊感のある響き。シティポップやR&Bの定番。"},
+  {id:"m7",   label:"マイナー7",  suffix:"m7",   yomi:"マイナーセブンス", intervals:[0,3,7,10], desc:"やわらかく落ち着いた、大人っぽい響き。"},
+  {id:"sus4", label:"サスフォー", suffix:"sus4", yomi:"サスフォー",     intervals:[0,5,7],    desc:"3度を4度に置きかえた宙ぶらりんの響き。メジャーに戻ると気持ちいい。"},
+  {id:"sus2", label:"サスツー",   suffix:"sus2", yomi:"サスツー",       intervals:[0,2,7],    desc:"すっきり透明感のある、明るくも暗くもない響き。"},
+  {id:"dim",  label:"ディミニッシュ", suffix:"dim", yomi:"ディミニッシュ", intervals:[0,3,6], desc:"不安げで緊張感のある響き。コードのつなぎ役として活躍。"},
+  {id:"aug",  label:"オーギュメント", suffix:"aug", yomi:"オーギュメント", intervals:[0,4,8], desc:"不思議で夢の中のような響き。5度が半音上がっている。"},
+  {id:"6",    label:"シックス",   suffix:"6",    yomi:"シックス",       intervals:[0,4,7,9],  desc:"明るさにレトロな甘さを足した響き。曲の締めにもよく使う。"},
+  {id:"add9", label:"アドナイン", suffix:"add9", yomi:"アドナインス",   intervals:[0,4,7,14], desc:"メジャーにキラッとした透明感を足した響き。バラードで人気。"},
+];
+
+const PRESETS = [
+  ["C","maj"],["G","maj"],["Am","min","A"],["Em","min","E"],["F","maj"],["Dm","min","D"],
+  ["D","maj"],["A","maj"],["E","maj"],["G7","7","G"],["CM7","maj7","C"],["Am7","m7","A"],
+];
+
+let curRoot = 0;      // 0..11 (C..B)
+let curType = CHORD_TYPES[0];
+let curInst = "piano";
+
+/* ================= 音量コントロール ================= */
+const volSlider = document.getElementById("volSlider");
+const volLabel = document.getElementById("volLabel");
+try{
+  const saved = localStorage.getItem("otolab-vol");
+  if(saved !== null){
+    const v = parseInt(saved, 10);
+    if(!isNaN(v)) volSlider.value = Math.min(100, Math.max(0, v));
+  }
+}catch(e){ /* localStorageが使えない環境でも動作させる */ }
+
+function volGain(){
+  const v = volSlider.value / 100;
+  return 0.9 * v * v; // 聴感に合わせた2乗カーブ
+}
+function applyVol(){
+  volLabel.textContent = volSlider.value + "%";
+  if(master){
+    master.gain.setTargetAtTime(volGain(), ctx.currentTime, 0.03);
+  }
+  try{ localStorage.setItem("otolab-vol", volSlider.value); }catch(e){}
+}
+volSlider.addEventListener("input", applyVol);
+volLabel.textContent = volSlider.value + "%";
+
+/* ================= オーディオエンジン ================= */
+let ctx = null, master = null;
+function ensureCtx(){
+  if(!ctx){
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 6;
+    master = ctx.createGain();
+    master.gain.value = volGain();
+    master.connect(comp).connect(ctx.destination);
+  }
+  if(ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+
+/* --- ピアノ: 倍音を重ねたシンプルな加算合成 --- */
+function pianoNote(freq, when, dur = 2.4, vel = 0.5){
+  const partials = [[1,1],[2,0.32],[3,0.14],[4,0.06]];
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, when);
+  g.gain.linearRampToValueAtTime(vel, when + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0004, when + dur);
+  g.connect(master);
+  partials.forEach(([mult, amp]) => {
+    const o = ctx.createOscillator();
+    o.type = "sine";
+    o.frequency.value = freq * mult * (mult > 1 ? 1.0008 : 1); // わずかな不協和感でピアノらしく
+    const og = ctx.createGain();
+    og.gain.value = amp;
+    o.connect(og).connect(g);
+    o.start(when); o.stop(when + dur + 0.1);
+  });
+}
+
+/* --- ギター: カープラス・ストロング弦モデル(バッファ生成をキャッシュ) --- */
+const ksCache = new Map();
+function ksBuffer(freq){
+  const key = Math.round(freq * 10);
+  if(ksCache.has(key)) return ksCache.get(key);
+  const sr = ctx.sampleRate, dur = 2.2;
+  const N = Math.max(2, Math.round(sr / freq));
+  const len = Math.floor(sr * dur);
+  const buf = ctx.createBuffer(1, len, sr);
+  const out = buf.getChannelData(0);
+  const ring = new Float32Array(N);
+  for(let i = 0; i < N; i++) ring[i] = Math.random() * 2 - 1;
+  let idx = 0;
+  for(let i = 0; i < len; i++){
+    out[i] = ring[idx];
+    const next = (idx + 1) % N;
+    ring[idx] = (ring[idx] + ring[next]) * 0.5 * 0.996; // 減衰つき平均フィルタ
+    idx = next;
+  }
+  ksCache.set(key, buf);
+  return buf;
+}
+function guitarNote(freq, when, vel = 0.5){
+  const src = ctx.createBufferSource();
+  src.buffer = ksBuffer(freq);
+  const lp = ctx.createBiquadFilter();
+  lp.type = "lowpass"; lp.frequency.value = 4200; lp.Q.value = 0.4;
+  const g = ctx.createGain(); g.gain.value = vel;
+  src.connect(lp).connect(g).connect(master);
+  src.start(when);
+}
+
+/* --- ベース: 低域重視のサイン+三角波 --- */
+function bassNote(freq, when, dur = 1.4, vel = 0.7){
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, when);
+  g.gain.linearRampToValueAtTime(vel, when + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0006, when + dur);
+  const lp = ctx.createBiquadFilter();
+  lp.type = "lowpass"; lp.frequency.value = 750;
+  g.connect(lp).connect(master);
+  [["sine",1,0.7],["triangle",1,0.3],["sine",2,0.12]].forEach(([type,mult,amp]) => {
+    const o = ctx.createOscillator();
+    o.type = type; o.frequency.value = freq * mult;
+    const og = ctx.createGain(); og.gain.value = amp;
+    o.connect(og).connect(g);
+    o.start(when); o.stop(when + dur + 0.1);
+  });
+}
+
+/* --- コード再生(楽器ごとのボイシング) --- */
+function chordMidis(rootPc, intervals, baseOct = 60){
+  const r = baseOct + rootPc;
+  return intervals.map(iv => r + iv);
+}
+function playCurrentChord(){
+  ensureCtx();
+  const t = ctx.currentTime + 0.03;
+  const iv = curType.intervals;
+  if(curInst === "piano"){
+    const midis = chordMidis(curRoot, iv, 60);
+    pianoNote(midiToFreq(midis[0] - 12), t, 2.6, 0.42); // 左手のルート
+    midis.forEach(m => pianoNote(midiToFreq(m), t, 2.6, 0.4));
+  }else if(curInst === "guitar"){
+    const midis = chordMidis(curRoot, iv, 48);
+    const notes = [...midis, midis[0] + 12];
+    notes.forEach((m, i) => guitarNote(midiToFreq(m), t + i * 0.055, 0.45)); // ストローク
+  }else{
+    bassNote(midiToFreq(36 + curRoot), t, 1.8, 0.8); // ベースはルート音が主役
+  }
+  flashKeys();
+}
+function playArpeggio(){
+  ensureCtx();
+  const t = ctx.currentTime + 0.03;
+  const iv = curType.intervals;
+  const step = 0.5;
+  if(curInst === "piano"){
+    chordMidis(curRoot, iv, 60).forEach((m, i) => pianoNote(midiToFreq(m), t + i * step, 1.4, 0.45));
+  }else if(curInst === "guitar"){
+    chordMidis(curRoot, iv, 48).forEach((m, i) => guitarNote(midiToFreq(m), t + i * step, 0.5));
+  }else{
+    chordMidis(curRoot, iv, 36).forEach((m, i) => bassNote(midiToFreq(m), t + i * step, 1.0, 0.75));
+  }
+  flashKeys();
+}
+
+/* ================= コードUI ================= */
+const rootRow = document.getElementById("rootRow");
+const typeRow = document.getElementById("typeRow");
+const presetRow = document.getElementById("presetRow");
+
+NOTE_NAMES.forEach((n, i) => {
+  const b = document.createElement("button");
+  b.className = "chip mono"; b.textContent = n;
+  b.addEventListener("click", () => { curRoot = i; updateChord(); playCurrentChord(); });
+  rootRow.appendChild(b);
+});
+CHORD_TYPES.forEach(t => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.textContent = t.label + (t.suffix ? ` (${t.suffix})` : "");
+  b.addEventListener("click", () => { curType = t; updateChord(); playCurrentChord(); });
+  typeRow.appendChild(b);
+});
+PRESETS.forEach(p => {
+  const [label, typeId, rootName] = [p[0], p[1], p[2] || p[0]];
+  const b = document.createElement("button");
+  b.className = "chip mono"; b.textContent = label;
+  b.addEventListener("click", () => {
+    curRoot = NOTE_NAMES.indexOf(rootName);
+    curType = CHORD_TYPES.find(t => t.id === typeId);
+    updateChord(); playCurrentChord();
+  });
+  presetRow.appendChild(b);
+});
+
+/* --- 鍵盤(2オクターブ C4〜B5) --- */
+const KBD_LOW = 60, KBD_HIGH = 83;
+const kbd = document.getElementById("kbd");
+const keyEls = {};
+(function buildKbd(){
+  const whites = [];
+  for(let m = KBD_LOW; m <= KBD_HIGH; m++){
+    if(![1,3,6,8,10].includes(m % 12)) whites.push(m);
+  }
+  whites.forEach(m => {
+    const d = document.createElement("div");
+    d.className = "wkey";
+    d.innerHTML = `<span class="klabel">${midiName(m)}</span>`;
+    kbd.appendChild(d);
+    keyEls[m] = d;
+  });
+  const wW = 100 / whites.length;
+  for(let m = KBD_LOW; m <= KBD_HIGH; m++){
+    if([1,3,6,8,10].includes(m % 12)){
+      const leftWhiteIdx = whites.indexOf(m - 1);
+      const d = document.createElement("div");
+      d.className = "bkey";
+      d.style.left = `calc(${(leftWhiteIdx + 1) * wW}% - 2.1%)`;
+      kbd.appendChild(d);
+      keyEls[m] = d;
+    }
+  }
+})();
+
+function displayMidis(){
+  // 鍵盤表示はルートのオクターブ内に構成音を折りたたむ(コード表と同じ見せ方)
+  const r = 60 + curRoot;
+  return [...new Set(curType.intervals.map(iv => r + (iv % 12)))];
+}
+function updateChord(){
+  const rootName = NOTE_NAMES[curRoot];
+  document.getElementById("chordName").textContent = rootName + curType.suffix;
+  document.getElementById("chordYomi").textContent = `${ROOT_YOMI[rootName]}・${curType.yomi}`;
+  const pcs = curType.intervals.map(iv => (curRoot + iv) % 12);
+  document.getElementById("chordNotes").innerHTML =
+    `構成音: ${pcs.map(pc => NOTE_NAMES[pc]).join(" – ")}<span class="doremi">(${pcs.map(pc => DOREMI[pc]).join("・")})</span>`;
+  document.getElementById("chordDesc").textContent = curType.desc;
+  Object.values(keyEls).forEach(el => el.classList.remove("on"));
+  displayMidis().forEach(m => { if(keyEls[m]) keyEls[m].classList.add("on"); });
+  document.querySelectorAll("#rootRow .chip").forEach((el, i) => el.classList.toggle("on", i === curRoot));
+  document.querySelectorAll("#typeRow .chip").forEach((el, i) => el.classList.toggle("on", CHORD_TYPES[i] === curType));
+}
+let flashTimer = null;
+function flashKeys(){
+  const els = displayMidis().map(m => keyEls[m]).filter(Boolean);
+  els.forEach(el => el.style.filter = "brightness(1.25)");
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => els.forEach(el => el.style.filter = ""), 350);
+}
+
+document.getElementById("playChord").addEventListener("click", playCurrentChord);
+document.getElementById("playArp").addEventListener("click", playArpeggio);
+document.getElementById("instRow").addEventListener("click", e => {
+  const btn = e.target.closest(".inst-btn");
+  if(!btn) return;
+  curInst = btn.dataset.inst;
+  document.querySelectorAll(".inst-btn").forEach(b => b.classList.toggle("on", b === btn));
+  playCurrentChord();
+});
+updateChord();
+
+/* ================= 用語集 ================= */
+const GLOSSARY = [
+  {t:"音名", y:"おんめい", c:"きほん", d:"音の高さにつける名前。ドレミ…はイタリア語、C・D・E…は英語。コード名は英語音名で書くのが一般的で、ド=C、レ=D、ミ=E…と対応します。", demo:"scale", dl:"ドレミを聴く"},
+  {t:"オクターブ", y:"", c:"きほん", d:"周波数がちょうど2倍(または半分)の関係。低い「ド」と高い「ド」のように、高さは違うのに同じ音に聞こえます。", demo:"octave", dl:"低いドと高いド"},
+  {t:"半音と全音", y:"はんおん・ぜんおん", c:"きほん", d:"半音は鍵盤で隣りあう音の距離(ド→ド♯)。全音は半音2つ分(ド→レ)。スケールやコードはこの2つの組み合わせでできています。", demo:"semitone", dl:"半音→全音を聴く"},
+  {t:"ピッチ(A4=440Hz)", y:"", c:"きほん", d:"音の高さのこと。周波数(Hz)で表せて、チューニングの基準は「真ん中より少し上のラ(A4)」=440Hzです。", demo:"a440", dl:"440Hzのラ"},
+  {t:"度数(インターバル)", y:"どすう", c:"音程", d:"2つの音の距離の数え方。同じ音どうしが1度、ドとレは2度、ドとソは5度。「何度離れているか」でコードの性格が決まります。"},
+  {t:"長3度と短3度", y:"ちょう・たんさんど", c:"音程", d:"コードが明るいか暗いかを決める大事な音程。ルートから半音4つ分が長3度(明るい)、3つ分が短3度(暗い)。", demo:"thirds", dl:"明るい3度→暗い3度"},
+  {t:"完全5度", y:"かんぜんごど", c:"音程", d:"半音7つ分の、とてもよく溶け合う安定した音程。ロックの「パワーコード」はルートと完全5度だけで弾いています。", demo:"fifth", dl:"完全5度を聴く"},
+  {t:"コード(和音)", y:"わおん", c:"コード", d:"高さの違う音を同時に鳴らしたもの。基本は3つ以上の音の組み合わせで、曲の雰囲気や流れを作ります。", demo:"chord:C:maj", dl:"Cコードを聴く"},
+  {t:"トライアド(三和音)", y:"さんわおん", c:"コード", d:"ルート+3度+5度の3音でできた、いちばん基本のコード。メジャーもマイナーもトライアドの仲間です。"},
+  {t:"ルート(根音)", y:"こんおん", c:"コード", d:"コードの土台になる、いちばん大事な音。コード名の先頭のアルファベットはルートの音名です(Cmのルートはド=C)。"},
+  {t:"メジャーコード", y:"", c:"コード", d:"ルート+長3度+完全5度。明るく元気な響き。コード名はアルファベットだけ(C、Gなど)で書きます。", demo:"chord:C:maj", dl:"Cを聴く"},
+  {t:"マイナーコード", y:"", c:"コード", d:"ルート+短3度+完全5度。暗め・切ない響き。コード名に小文字のmが付きます(Am、Dmなど)。", demo:"chord:A:min", dl:"Amを聴く"},
+  {t:"セブンスコード", y:"", c:"コード", d:"トライアドに7度の音を重ねた4音コード。おしゃれさや切なさ、進みたくなる感じが加わります(G7、CM7、Am7など)。", demo:"chord:G:7", dl:"G7を聴く"},
+  {t:"sus4(サスフォー)", y:"", c:"コード", d:"3度を4度に置きかえたコード。宙ぶらりんの緊張感があり、元のメジャーコードに戻ると「解決した!」と気持ちよく聞こえます。", demo:"sus", dl:"Csus4→Cの解決"},
+  {t:"転回形", y:"てんかいけい", c:"コード", d:"コードの音の積み順を入れかえたもの。ド・ミ・ソをミ・ソ・ドにしても同じCコード。コードのつながりがなめらかになります。", demo:"inversion", dl:"3つの積み方を聴く"},
+  {t:"コード進行", y:"こーどしんこう", c:"コード", d:"コードのつなげ方の流れ。C→G→Am→Fは数えきれないほどのヒット曲で使われる王道進行です。", demo:"progression", dl:"C→G→Am→F"},
+  {t:"ダイアトニックコード", y:"", c:"コード", d:"そのキーのスケールの音だけで作れる7つのコード。キーCならC・Dm・Em・F・G・Am・Bdim。作曲やコード付けの基本材料です。"},
+  {t:"カデンツ(終止)", y:"しゅうし", c:"コード", d:"「終わった感じ」を作るコードの動き。特にG7→C(ドミナント→トニック)は強い解決感があります。", demo:"cadence", dl:"G7→Cの解決"},
+  {t:"スケール(音階)", y:"おんかい", c:"スケール・キー", d:"音を低い方から順に並べたもの。どのスケールを使うかで曲の雰囲気が決まります。", demo:"scale", dl:"メジャースケール"},
+  {t:"メジャースケール", y:"", c:"スケール・キー", d:"「ドレミファソラシド」のこと。明るい響きの基本スケールで、全音・全音・半音…の並び方で作られています。", demo:"scale", dl:"聴いてみる"},
+  {t:"マイナースケール", y:"", c:"スケール・キー", d:"暗く切ない響きのスケール。「ラシドレミファソラ」がナチュラルマイナー。メジャーと同じ音でも並べ方で表情が変わります。", demo:"minorscale", dl:"聴いてみる"},
+  {t:"キー(調)", y:"ちょう", c:"スケール・キー", d:"曲の中心になる音とスケールのこと。「キーがC」なら、Cの音とCメジャースケールが曲の主役です。"},
+  {t:"移調(トランスポーズ)", y:"いちょう", c:"スケール・キー", d:"曲全体の高さをまるごとずらすこと。カラオケのキー変更(+1は半音上げ)がまさに移調です。"},
+  {t:"テンポ(BPM)", y:"", c:"リズム", d:"曲の速さ。BPMは1分間の拍の数で、BPM120なら1秒に2拍。数字が大きいほど速い曲です。"},
+  {t:"拍子", y:"ひょうし", c:"リズム", d:"拍のまとまり方。4/4拍子は「1・2・3・4」で1まとまり。3/4拍子はワルツの「ズン・チャッ・チャッ」です。"},
+  {t:"音域", y:"おんいき", c:"ボーカル", d:"無理なく出せる、いちばん低い声からいちばん高い声までの範囲。「ボーカル音程」タブで自分の音域を調べられます。"},
+  {t:"地声(チェストボイス)", y:"じごえ", c:"ボーカル", d:"ふだん話すときに近い、胸に響くしっかりした声。低め〜中音域で使います。"},
+  {t:"裏声(ファルセット)", y:"うらごえ", c:"ボーカル", d:"息が多くやわらかい高音の声。地声では届かない高い音で使います。"},
+  {t:"ミックスボイス", y:"", c:"ボーカル", d:"地声と裏声をまぜたようなバランスで、高音を楽に力強く出す発声。多くのプロ歌手が使っています。"},
+  {t:"ビブラート", y:"", c:"ボーカル", d:"のばした音の高さを規則的に細かくゆらす歌の表現。声が豊かに聞こえます。", demo:"vibrato", dl:"ビブラートの音"},
+];
+const GCATS = ["すべて","きほん","音程","コード","スケール・キー","リズム","ボーカル"];
+let gCat = "すべて";
+
+const gcatRow = document.getElementById("gcatRow");
+GCATS.forEach(c => {
+  const b = document.createElement("button");
+  b.className = "chip" + (c === "すべて" ? " on" : "");
+  b.textContent = c;
+  b.addEventListener("click", () => {
+    gCat = c;
+    document.querySelectorAll("#gcatRow .chip").forEach(el => el.classList.toggle("on", el === b));
+    renderGlossary();
+  });
+  gcatRow.appendChild(b);
+});
+document.getElementById("gsearch").addEventListener("input", renderGlossary);
+
+function renderGlossary(){
+  const q = document.getElementById("gsearch").value.trim().toLowerCase();
+  const grid = document.getElementById("glossGrid");
+  grid.innerHTML = "";
+  let count = 0;
+  GLOSSARY.forEach(g => {
+    if(gCat !== "すべて" && g.c !== gCat) return;
+    if(q && !(g.t + g.y + g.d).toLowerCase().includes(q)) return;
+    count++;
+    const card = document.createElement("div");
+    card.className = "gcard";
+    card.innerHTML = `<span class="gcat">${g.c}</span>
+      <span class="gterm">${g.t}${g.y ? `<span class="gyomi">${g.y}</span>` : ""}</span>
+      <p class="gdesc">${g.d}</p>`;
+    if(g.demo){
+      const btn = document.createElement("button");
+      btn.className = "gplay";
+      btn.textContent = "♪ " + g.dl;
+      btn.addEventListener("click", () => playDemo(g.demo));
+      card.appendChild(btn);
+    }
+    grid.appendChild(card);
+  });
+  document.getElementById("gempty").style.display = count ? "none" : "block";
+}
+renderGlossary();
+
+function playDemo(kind){
+  ensureCtx();
+  const t = ctx.currentTime + 0.03;
+  const P = (m, at, dur = 1.2, vel = 0.45) => pianoNote(midiToFreq(m), at, dur, vel);
+  const chordAt = (rootPc, typeId, at, dur = 1.8) => {
+    const type = CHORD_TYPES.find(x => x.id === typeId);
+    P(60 + rootPc - 12, at, dur, 0.4);
+    chordMidis(rootPc, type.intervals, 60).forEach(m => P(m, at, dur, 0.38));
+  };
+  if(kind.startsWith("chord:")){
+    const [, rootName, typeId] = kind.split(":");
+    chordAt(NOTE_NAMES.indexOf(rootName), typeId, t);
+  }else if(kind === "scale"){
+    [60,62,64,65,67,69,71,72].forEach((m, i) => P(m, t + i * 0.35, 0.8));
+  }else if(kind === "minorscale"){
+    [57,59,60,62,64,65,67,69].forEach((m, i) => P(m, t + i * 0.35, 0.8));
+  }else if(kind === "octave"){
+    P(60, t, 1.2); P(72, t + 0.9, 1.5); P(60, t + 2.0, 1.6, 0.4); P(72, t + 2.0, 1.6, 0.4);
+  }else if(kind === "semitone"){
+    P(60, t, 0.7); P(61, t + 0.55, 1.0); P(60, t + 1.7, 0.7); P(62, t + 2.25, 1.2);
+  }else if(kind === "a440"){
+    P(69, t, 2.2, 0.5);
+  }else if(kind === "thirds"){
+    P(60, t, 1.4, 0.42); P(64, t, 1.4, 0.42);
+    P(60, t + 1.5, 1.8, 0.42); P(63, t + 1.5, 1.8, 0.42);
+  }else if(kind === "fifth"){
+    P(60, t, 1.8, 0.42); P(67, t, 1.8, 0.42);
+  }else if(kind === "sus"){
+    chordAt(0, "sus4", t, 1.5);
+    chordAt(0, "maj", t + 1.5, 2.2);
+  }else if(kind === "inversion"){
+    [[60,64,67],[64,67,72],[67,72,76]].forEach((set, i) =>
+      set.forEach(m => P(m, t + i * 0.9, 1.0, 0.4)));
+  }else if(kind === "progression"){
+    [[0,"maj"],[7,"maj"],[9,"min"],[5,"maj"]].forEach(([r, ty], i) => chordAt(r, ty, t + i * 1.0, 1.1));
+  }else if(kind === "cadence"){
+    chordAt(7, "7", t, 1.3);
+    chordAt(0, "maj", t + 1.3, 2.2);
+  }else if(kind === "vibrato"){
+    const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = 440;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 5.5;
+    const lfoG = ctx.createGain(); lfoG.gain.value = 8;
+    lfo.connect(lfoG).connect(o.frequency);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.3, t + 0.1);
+    g.gain.setValueAtTime(0.3, t + 2.2);
+    g.gain.linearRampToValueAtTime(0, t + 2.6);
+    o.connect(g).connect(master);
+    o.start(t); lfo.start(t + 0.6); o.stop(t + 2.7); lfo.stop(t + 2.7);
+  }
+}
+
+/* ================= ボーカル: 基準音 ================= */
+const refGrid = document.getElementById("refGrid");
+let refPlaying = null; // {osc, gain, btn}
+
+function stopRef(){
+  if(!refPlaying) return;
+  const {gain, oscs, btn} = refPlaying;
+  const now = ctx.currentTime;
+  gain.gain.cancelScheduledValues(now);
+  gain.gain.setValueAtTime(gain.gain.value, now);
+  gain.gain.linearRampToValueAtTime(0, now + 0.15);
+  oscs.forEach(o => o.stop(now + 0.2));
+  btn.classList.remove("playing");
+  refPlaying = null;
+}
+function playRef(midi, btn){
+  ensureCtx();
+  if(refPlaying && refPlaying.btn === btn){ stopRef(); return; }
+  stopRef();
+  const t = ctx.currentTime;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.28, t + 0.06);
+  g.connect(master);
+  const oscs = [[1, 1], [2, 0.15]].map(([mult, amp]) => {
+    const o = ctx.createOscillator();
+    o.type = "sine"; o.frequency.value = midiToFreq(midi) * mult;
+    const og = ctx.createGain(); og.gain.value = amp;
+    o.connect(og).connect(g);
+    o.start(t);
+    return o;
+  });
+  btn.classList.add("playing");
+  refPlaying = {gain: g, oscs, btn};
+}
+(function buildRefGrid(){
+  for(let oct = 2; oct <= 5; oct++){
+    const label = document.createElement("div");
+    label.className = "oct-label";
+    label.textContent = "C" + oct + "〜";
+    refGrid.appendChild(label);
+    const row = document.createElement("div");
+    row.className = "note-row";
+    for(let pc = 0; pc < 12; pc++){
+      const midi = (oct + 1) * 12 + pc;
+      const b = document.createElement("button");
+      b.className = "note-btn" + (NOTE_NAMES[pc].includes("#") ? " sharp" : "");
+      if(midi >= 40 && midi <= 64) b.classList.add("rng-m");
+      if(midi >= 57 && midi <= 81) b.classList.add("rng-f");
+      b.textContent = NOTE_NAMES[pc] + oct;
+      b.title = DOREMI[pc] + "(" + midiToFreq(midi).toFixed(1) + " Hz)";
+      b.addEventListener("click", () => playRef(midi, b));
+      row.appendChild(b);
+    }
+    refGrid.appendChild(row);
+  }
+})();
+document.getElementById("refStop").addEventListener("click", () => { if(ctx) stopRef(); });
+
+/* ================= ボーカル: ピッチ判定 ================= */
+let micStream = null, analyser = null, rafId = null;
+const micBtn = document.getElementById("micBtn");
+const tunerNote = document.getElementById("tunerNote");
+const tunerSub = document.getElementById("tunerSub");
+const tunerStatus = document.getElementById("tunerStatus");
+const needle = document.getElementById("needle");
+
+micBtn.addEventListener("click", async () => {
+  if(micStream){ stopMic(); return; }
+  ensureCtx();
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    tunerStatus.textContent = "この表示環境ではマイクを使えません。GAS版は埋め込み表示の制約でブロックされることがあります。「基準の音を鳴らす」で音程練習はできます。";
+    return;
+  }
+  try{
+    micStream = await navigator.mediaDevices.getUserMedia({audio: true});
+  }catch(err){
+    tunerStatus.textContent = "マイクを使えませんでした。GAS版はGoogleの埋め込み表示の制約でマイクがブロックされることがあります。ブラウザのマイク許可を確認するか、HTMLファイルを直接ブラウザで開いてお試しください。";
+    return;
+  }
+  const src = ctx.createMediaStreamSource(micStream);
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 2048;
+  src.connect(analyser);
+  micBtn.textContent = "■ 判定を止める";
+  micBtn.classList.add("listening");
+  tunerStatus.innerHTML = '<span class="pulse"></span>聴いています… 「アー」と声をのばしてみてください';
+  loop();
+});
+function stopMic(){
+  cancelAnimationFrame(rafId);
+  if(micStream) micStream.getTracks().forEach(tr => tr.stop());
+  micStream = null; analyser = null;
+  micBtn.textContent = "● マイクで判定をはじめる";
+  micBtn.classList.remove("listening");
+  tunerNote.textContent = "—";
+  tunerSub.innerHTML = "&nbsp;";
+  tunerStatus.textContent = "マイクは判定中のみ使用し、録音や送信はしません。";
+  needle.style.transform = "rotate(0deg)";
+  levelBar.style.width = "0%";
+  levelBar.classList.remove("ok");
+  lastPitchAt = 0;
+}
+
+const acBuf = new Float32Array(2048);
+const levelBar = document.getElementById("levelBar");
+const RMS_GATE = 0.005;
+let lastPitchAt = 0;
+function loop(){
+  analyser.getFloatTimeDomainData(acBuf);
+  let rms = 0;
+  for(let i = 0; i < acBuf.length; i++) rms += acBuf[i] * acBuf[i];
+  rms = Math.sqrt(rms / acBuf.length);
+  levelBar.style.width = Math.min(100, rms * 500) + "%";
+  levelBar.classList.toggle("ok", rms >= RMS_GATE);
+
+  const freq = rms >= RMS_GATE ? autoCorrelate(acBuf, ctx.sampleRate) : -1;
+  const now = performance.now();
+  if(freq > 0){
+    lastPitchAt = now;
+    const midiFloat = 69 + 12 * Math.log2(freq / 440);
+    const midi = Math.round(midiFloat);
+    const cents = Math.round((midiFloat - midi) * 100);
+    tunerNote.textContent = midiName(midi);
+    tunerSub.textContent = `${DOREMI[midi % 12]} ・ ${freq.toFixed(1)} Hz ・ ${cents >= 0 ? "+" : ""}${cents} セント`;
+    const clamped = Math.max(-50, Math.min(50, cents));
+    needle.style.transform = `rotate(${(clamped / 50) * 45}deg)`;
+    tunerNote.style.color = Math.abs(cents) <= 10 ? "var(--teal)" : "var(--ink)";
+  }else if(now - lastPitchAt > 1200 && tunerNote.textContent !== "—"){
+    // 声が途切れて1秒以上たったら表示をリセット(瞬間的な途切れでは保持)
+    tunerNote.textContent = "—";
+    tunerNote.style.color = "var(--teal)";
+    tunerSub.innerHTML = "&nbsp;";
+    needle.style.transform = "rotate(0deg)";
+  }
+  rafId = requestAnimationFrame(loop);
+}
+
+/* 自己相関法によるピッチ検出 */
+function autoCorrelate(buf, sampleRate){
+  const SIZE = buf.length;
+  let rms = 0;
+  for(let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / SIZE);
+  if(rms < RMS_GATE) return -1; // 小さすぎる音は無視
+
+  // 無音部分をトリム
+  let r1 = 0, r2 = SIZE - 1;
+  const thres = 0.2;
+  for(let i = 0; i < SIZE / 2; i++) if(Math.abs(buf[i]) < thres){ r1 = i; break; }
+  for(let i = 1; i < SIZE / 2; i++) if(Math.abs(buf[SIZE - i]) < thres){ r2 = SIZE - i; break; }
+  const sliced = buf.slice(r1, r2);
+  const N = sliced.length;
+  if(N < 64) return -1;
+
+  const c = new Float32Array(N);
+  for(let lag = 0; lag < N; lag++){
+    let sum = 0;
+    for(let i = 0; i < N - lag; i++) sum += sliced[i] * sliced[i + lag];
+    c[lag] = sum;
+  }
+  let d = 0;
+  while(d < N - 1 && c[d] > c[d + 1]) d++;
+  let maxval = -1, maxpos = -1;
+  for(let i = d; i < N; i++){
+    if(c[i] > maxval){ maxval = c[i]; maxpos = i; }
+  }
+  if(maxpos <= 0) return -1;
+  let T0 = maxpos;
+  // 放物線補間で精度を上げる
+  const x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1] ?? x2;
+  const a = (x1 + x3 - 2 * x2) / 2, b = (x3 - x1) / 2;
+  if(a) T0 = T0 - b / (2 * a);
+  const f = sampleRate / T0;
+  if(f < 60 || f > 1200) return -1; // 人の声の範囲外は捨てる
+  return f;
+}
+
+/* ================= タブ切り替え ================= */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.setAttribute("aria-selected", b === btn));
+    document.querySelectorAll(".tab-panel").forEach(p =>
+      p.classList.toggle("active", p.id === "tab-" + btn.dataset.tab));
+    if(btn.dataset.tab !== "vocal" && micStream) stopMic();
+    if(ctx && refPlaying && btn.dataset.tab !== "vocal") stopRef();
+  });
+});
+
+</script>
+</body>
+</html>
