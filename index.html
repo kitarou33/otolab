@@ -311,6 +311,45 @@ h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--am
   .prog-play{margin-left:0;width:100%}
 }
 
+/* ===== 音感テスト ===== */
+.test-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.test-btn{
+  background:var(--panel2);border:1.5px solid var(--line);border-radius:var(--radius);
+  color:var(--ink);padding:14px 16px;text-align:left;
+  display:flex;flex-direction:column;gap:4px;
+  transition:border-color .12s,background .12s;
+}
+.test-btn:hover{border-color:var(--amber);background:rgba(240,181,74,.06)}
+.test-btn .test-name{font-family:var(--font-display);font-weight:700;font-size:15.5px;color:var(--amber)}
+.test-btn .test-desc{font-size:12.5px;color:var(--muted);line-height:1.5}
+.quiz-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.quiz-title{font-family:var(--font-display);font-weight:700;font-size:16px}
+.quiz-prog{font-family:var(--font-mono);font-size:13px;color:var(--muted)}
+.quiz-stage{text-align:center;margin-top:14px}
+.quiz-instr{font-size:14px;color:#c9cedb;margin-bottom:14px;min-height:1.6em}
+.quiz-choices{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));
+  gap:8px;margin-top:18px;
+}
+.qchoice{
+  background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  color:var(--ink);padding:11px 6px;font-size:14px;font-weight:500;
+  transition:border-color .1s,background .1s,transform .08s;
+}
+.qchoice:hover{border-color:var(--amber)}
+.qchoice:active{transform:scale(.96)}
+.qchoice .q-sub{display:block;font-size:10.5px;color:var(--muted)}
+.qchoice.correct{background:var(--teal);border-color:var(--teal);color:#0d2320;font-weight:700}
+.qchoice.correct .q-sub{color:#0d2320}
+.qchoice.wrong{background:var(--rose);border-color:var(--rose);color:#fff}
+.qchoice.wrong .q-sub{color:#ffd9de}
+.qchoice:disabled{cursor:default}
+.qchoice:disabled:not(.correct):not(.wrong){opacity:.45}
+.quiz-feedback{margin-top:16px;font-family:var(--font-display);font-weight:700;font-size:16px;min-height:1.6em}
+.quiz-feedback.good{color:var(--teal)}
+.quiz-feedback.bad{color:var(--rose)}
+.quiz-result-score{font-family:var(--font-mono);font-size:clamp(34px,6vw,46px);color:var(--amber);margin:10px 0 2px}
+
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-align:center;padding:22px 20px 30px}
 
 @media (max-width:560px){
@@ -340,6 +379,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-a
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="prog">コード進行</button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="glossary">用語集</button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="vocal">ボーカル音程</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="test">音感テスト</button>
     </nav>
   </div>
 </header>
@@ -413,6 +453,62 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-a
     <h2>よくあるコード進行</h2>
     <p class="hint">名前のついた定番進行を集めました。「▶ 再生」で進行全体を(1コード=1小節で)再生、コード名をタップすると1つずつ確かめられます。</p>
     <div id="progList"></div>
+  </div>
+</section>
+
+<!-- ============ 音感テスト ============ -->
+<section id="tab-test" class="tab-panel" role="tabpanel">
+  <div class="card" id="testSetup">
+    <h2>音感テスト</h2>
+    <p class="hint">1セット10問です。音はすべてピアノの音で出題されます。何度でも聴き直せるので、じっくり考えてOKです。</p>
+    <p class="subhead">絶対音感テスト — 単音を聴いて、音名を当てる</p>
+    <div class="test-grid">
+      <button class="test-btn" data-test="abs-white">
+        <span class="test-name">白鍵のみ</span>
+        <span class="test-desc">ドレミファソラシの7音から出題。まずはここから。</span>
+      </button>
+      <button class="test-btn" data-test="abs-all">
+        <span class="test-name">12音すべて</span>
+        <span class="test-desc">♯の音も含む全12音から出題。本格派向け。</span>
+      </button>
+    </div>
+    <p class="subhead">相対音感テスト — 音どうしの関係を当てる</p>
+    <div class="test-grid">
+      <button class="test-btn" data-test="rel-intro">
+        <span class="test-name">入門</span>
+        <span class="test-desc">2つの音を聴いて「上がった・下がった・同じ」を当てる。</span>
+      </button>
+      <button class="test-btn" data-test="rel-basic">
+        <span class="test-name">初級</span>
+        <span class="test-desc">最初に「ド」を聴いてから、2つ目の音を階名(ドレミ)で当てる。</span>
+      </button>
+      <button class="test-btn" data-test="rel-mid">
+        <span class="test-name">中級</span>
+        <span class="test-desc">2音の音程(インターバル)を当てる。よく出る8種類・上行のみ。</span>
+      </button>
+      <button class="test-btn" data-test="rel-adv">
+        <span class="test-name">上級</span>
+        <span class="test-desc">全12種の音程。下がるパターンや2音同時も混ざる。</span>
+      </button>
+    </div>
+    <p class="hint" style="margin:16px 0 0">💡 大人からでも伸ばしやすいのは相対音感です。入門→初級→中級と順に進むのがおすすめ。</p>
+  </div>
+
+  <div class="card" id="testPlay" hidden>
+    <div class="quiz-top">
+      <span class="quiz-title" id="quizTitle"></span>
+      <span class="quiz-prog" id="quizProg"></span>
+    </div>
+    <div class="quiz-stage">
+      <p class="quiz-instr" id="quizInstr"></p>
+      <button class="play-btn" id="quizReplay">♪ もう一度聴く</button>
+      <div class="quiz-choices" id="quizChoices"></div>
+      <p class="quiz-feedback" id="quizFeedback">&nbsp;</p>
+      <div class="play-row">
+        <button class="play-btn" id="quizNext" hidden>次の問題 →</button>
+        <button class="play-btn ghost" id="quizQuit">やめて設定にもどる</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -749,6 +845,8 @@ const GLOSSARY = [
   {t:"オクターブ", y:"", c:"きほん", d:"周波数がちょうど2倍(または半分)の関係。低い「ド」と高い「ド」のように、高さは違うのに同じ音に聞こえます。", demo:"octave", dl:"低いドと高いド"},
   {t:"半音と全音", y:"はんおん・ぜんおん", c:"きほん", d:"半音は鍵盤で隣りあう音の距離(ド→ド♯)。全音は半音2つ分(ド→レ)。スケールやコードはこの2つの組み合わせでできています。", demo:"semitone", dl:"半音→全音を聴く"},
   {t:"ピッチ(A4=440Hz)", y:"", c:"きほん", d:"音の高さのこと。周波数(Hz)で表せて、チューニングの基準は「真ん中より少し上のラ(A4)」=440Hzです。", demo:"a440", dl:"440Hzのラ"},
+  {t:"絶対音感", y:"ぜったいおんかん", c:"きほん", d:"基準の音なしで、聞いた音の音名(ドかレか…)がわかる能力。幼少期に身につくことが多いとされます。「音感テスト」タブで力試しできます。"},
+  {t:"相対音感", y:"そうたいおんかん", c:"きほん", d:"基準の音とくらべて、どれだけ離れているか(音程)を聞き分ける能力。大人からでも訓練で伸ばせて、歌・耳コピ・作曲に直結する実用的な音感です。"},
   {t:"度数(インターバル)", y:"どすう", c:"音程", d:"2つの音の距離の数え方。同じ音どうしが1度、ドとレは2度、ドとソは5度。「何度離れているか」でコードの性格が決まります。"},
   {t:"長3度と短3度", y:"ちょう・たんさんど", c:"音程", d:"コードが明るいか暗いかを決める大事な音程。ルートから半音4つ分が長3度(明るい)、3つ分が短3度(暗い)。", demo:"thirds", dl:"明るい3度→暗い3度"},
   {t:"完全5度", y:"かんぜんごど", c:"音程", d:"半音7つ分の、とてもよく溶け合う安定した音程。ロックの「パワーコード」はルートと完全5度だけで弾いています。", demo:"fifth", dl:"完全5度を聴く"},
@@ -1257,6 +1355,190 @@ function renderProgs(){
   });
 }
 renderProgs();
+
+/* ================= 音感テスト ================= */
+const INTERVAL_NAMES = {1:"短2度",2:"長2度",3:"短3度",4:"長3度",5:"完全4度",6:"増4度",7:"完全5度",8:"短6度",9:"長6度",10:"短7度",11:"長7度",12:"オクターブ"};
+const QUIZ_TOTAL = 10;
+const rand = n => Math.floor(Math.random() * n);
+const pick = arr => arr[rand(arr.length)];
+
+const TEST_DEFS = {
+  "abs-white": {title:"絶対音感テスト(白鍵のみ)", gen: () => genAbs([0,2,4,5,7,9,11])},
+  "abs-all":   {title:"絶対音感テスト(12音)",     gen: () => genAbs([0,1,2,3,4,5,6,7,8,9,10,11])},
+  "rel-intro": {title:"相対音感テスト・入門",     gen: genRelIntro},
+  "rel-basic": {title:"相対音感テスト・初級",     gen: genRelBasic},
+  "rel-mid":   {title:"相対音感テスト・中級",     gen: genRelMid},
+  "rel-adv":   {title:"相対音感テスト・上級",     gen: genRelAdv},
+};
+
+let quiz = null; // {defId, qIndex, correct, current, answered, lastAnswer}
+
+function qNote(midi, delay, dur, vel){
+  pianoNote(midiToFreq(midi), ctx.currentTime + 0.03 + delay, dur, vel);
+}
+
+/* --- 出題ジェネレータ: {instr, playFn, choices:[{label, sub, value}], answer} --- */
+function genAbs(pcs){
+  let pc = pick(pcs);
+  if(quiz && quiz.lastAnswer === pc) pc = pick(pcs); // 同じ音の連続を減らす
+  const midi = (3 + rand(3) + 1) * 12 + pc; // C3〜B5
+  return {
+    instr: "いま鳴った音の音名は?",
+    playFn: () => qNote(midi, 0, 2.0, 0.5),
+    choices: pcs.map(p => ({label: NOTE_NAMES[p], sub: DOREMI[p], value: p})),
+    answer: pc,
+    answerLabel: `${NOTE_NAMES[pc]}(${DOREMI[pc]})`,
+  };
+}
+function genRelIntro(){
+  const base = 57 + rand(18); // A3〜C5あたり
+  const d = pick([0, 2, 3, 4, 5, 7, -2, -3, -4, -5, -7]);
+  const dir = Math.sign(d);
+  const dirLabel = {1:"上がった", 0:"同じ", "-1":"下がった"}[dir];
+  return {
+    instr: "2つ目の音は、1つ目とくらべてどうなった?",
+    playFn: () => { qNote(base, 0, 1.0, 0.5); qNote(base + d, 0.8, 1.4, 0.5); },
+    choices: [
+      {label:"上がった", sub:"高くなった", value:1},
+      {label:"同じ", sub:"変わらない", value:0},
+      {label:"下がった", sub:"低くなった", value:-1},
+    ],
+    answer: dir,
+    answerLabel: dirLabel,
+  };
+}
+function genRelBasic(){
+  const root = 55 + rand(12); // キーはランダム
+  const SCALE = [0,2,4,5,7,9,11,12];
+  const LBL = ["ド","レ","ミ","ファ","ソ","ラ","シ","ド(高)"];
+  const idx = rand(8);
+  return {
+    instr: "最初の音が「ド」です。2つ目の音を階名で答えてください。",
+    playFn: () => { qNote(root, 0, 0.9, 0.5); qNote(root + SCALE[idx], 0.85, 1.5, 0.5); },
+    choices: LBL.map((l, i) => ({label: l, sub: "", value: i})),
+    answer: idx,
+    answerLabel: LBL[idx],
+  };
+}
+function genRelMid(){
+  const ivs = [2,3,4,5,7,9,10,12];
+  let iv = pick(ivs);
+  if(quiz && quiz.lastAnswer === iv) iv = pick(ivs);
+  const base = 55 + rand(14);
+  return {
+    instr: "2つの音の音程(インターバル)は?(低い→高いの順に鳴ります)",
+    playFn: () => { qNote(base, 0, 0.9, 0.5); qNote(base + iv, 0.85, 1.5, 0.5); },
+    choices: ivs.map(v => ({label: INTERVAL_NAMES[v], sub: `半音${v}個分`, value: v})),
+    answer: iv,
+    answerLabel: INTERVAL_NAMES[iv],
+  };
+}
+function genRelAdv(){
+  let iv = 1 + rand(12);
+  if(quiz && quiz.lastAnswer === iv) iv = 1 + rand(12);
+  const up = Math.random() < 0.5;
+  const harmonic = Math.random() < 0.35;
+  const base = up ? 53 + rand(14) : 65 + rand(14);
+  const second = up ? base + iv : base - iv;
+  return {
+    instr: harmonic
+      ? "同時に鳴った2音の音程は?(方向は問いません)"
+      : `2音の音程は?(${up ? "上行" : "下行"}・方向は問いません)`,
+    playFn: () => {
+      if(harmonic){ qNote(base, 0, 1.8, 0.42); qNote(second, 0, 1.8, 0.42); }
+      else{ qNote(base, 0, 0.9, 0.5); qNote(second, 0.85, 1.5, 0.5); }
+    },
+    choices: Object.keys(INTERVAL_NAMES).map(v => ({label: INTERVAL_NAMES[v], sub: `半音${v}個分`, value: +v})),
+    answer: iv,
+    answerLabel: INTERVAL_NAMES[iv],
+  };
+}
+
+/* --- クイズ進行 --- */
+const testSetupEl = document.getElementById("testSetup");
+const testPlayEl = document.getElementById("testPlay");
+const quizChoicesEl = document.getElementById("quizChoices");
+const quizFeedbackEl = document.getElementById("quizFeedback");
+const quizNextBtn = document.getElementById("quizNext");
+const quizReplayBtn = document.getElementById("quizReplay");
+
+document.querySelectorAll(".test-btn").forEach(b =>
+  b.addEventListener("click", () => startQuiz(b.dataset.test)));
+
+function startQuiz(defId){
+  ensureCtx();
+  quiz = {defId, qIndex: 0, correct: 0, current: null, answered: false, lastAnswer: null};
+  document.getElementById("quizTitle").textContent = TEST_DEFS[defId].title;
+  testSetupEl.hidden = true;
+  testPlayEl.hidden = false;
+  nextQuestion();
+}
+function nextQuestion(){
+  quiz.qIndex++;
+  if(quiz.qIndex > QUIZ_TOTAL){ showResult(); return; }
+  quiz.answered = false;
+  quiz.current = TEST_DEFS[quiz.defId].gen();
+  quiz.lastAnswer = quiz.current.answer;
+  document.getElementById("quizProg").textContent = `第${quiz.qIndex}問 / 全${QUIZ_TOTAL}問 ・ 正解 ${quiz.correct}`;
+  document.getElementById("quizInstr").textContent = quiz.current.instr;
+  quizFeedbackEl.innerHTML = "&nbsp;";
+  quizFeedbackEl.className = "quiz-feedback";
+  quizNextBtn.hidden = true;
+  quizReplayBtn.hidden = false;
+  quizChoicesEl.innerHTML = "";
+  quiz.current.choices.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "qchoice";
+    b.innerHTML = c.label + (c.sub ? `<span class="q-sub">${c.sub}</span>` : "");
+    b.addEventListener("click", () => answerQuiz(c.value, b));
+    quizChoicesEl.appendChild(b);
+  });
+  setTimeout(() => { if(quiz && quiz.current) quiz.current.playFn(); }, 350);
+}
+function answerQuiz(value, btnEl){
+  if(!quiz || quiz.answered) return;
+  quiz.answered = true;
+  const cur = quiz.current;
+  const ok = value === cur.answer;
+  if(ok) quiz.correct++;
+  quizChoicesEl.querySelectorAll(".qchoice").forEach((b, i) => {
+    b.disabled = true;
+    if(cur.choices[i].value === cur.answer) b.classList.add("correct");
+  });
+  if(!ok) btnEl.classList.add("wrong");
+  quizFeedbackEl.textContent = ok ? "せいかい!" : `ざんねん… 正解は「${cur.answerLabel}」でした`;
+  quizFeedbackEl.className = "quiz-feedback " + (ok ? "good" : "bad");
+  document.getElementById("quizProg").textContent = `第${quiz.qIndex}問 / 全${QUIZ_TOTAL}問 ・ 正解 ${quiz.correct}`;
+  quizNextBtn.textContent = quiz.qIndex >= QUIZ_TOTAL ? "結果を見る →" : "次の問題 →";
+  quizNextBtn.hidden = false;
+}
+function showResult(){
+  const r = quiz.correct;
+  let comment;
+  if(r === QUIZ_TOTAL) comment = "パーフェクト! すばらしい耳です。上のレベルにも挑戦してみましょう。";
+  else if(r >= 8) comment = "とても良い成績です。あと少しで完璧!";
+  else if(r >= 6) comment = "いい調子です。まちがえた音程を「コードを聴く」タブで確かめてみましょう。";
+  else if(r >= 4) comment = "のびしろたっぷり。何度も聴いているうちに必ず正解率が上がります。";
+  else comment = "最初はみんなこんなものです。1つ下のレベルから少しずつ慣れていきましょう。";
+  document.getElementById("quizInstr").textContent = "テスト終了!";
+  quizChoicesEl.innerHTML = `<div style="grid-column:1/-1"><div class="quiz-result-score">${r} / ${QUIZ_TOTAL}</div></div>`;
+  quizFeedbackEl.textContent = comment;
+  quizFeedbackEl.className = "quiz-feedback";
+  quizReplayBtn.hidden = true;
+  quizNextBtn.textContent = "もう一度挑戦する";
+  quizNextBtn.hidden = false;
+}
+quizNextBtn.addEventListener("click", () => {
+  if(!quiz) return;
+  if(quiz.qIndex > QUIZ_TOTAL){ startQuiz(quiz.defId); return; } // 結果画面から再挑戦
+  nextQuestion();
+});
+quizReplayBtn.addEventListener("click", () => { if(quiz && quiz.current) quiz.current.playFn(); });
+document.getElementById("quizQuit").addEventListener("click", () => {
+  quiz = null;
+  testPlayEl.hidden = true;
+  testSetupEl.hidden = false;
+});
 
 /* ================= タブ切り替え ================= */
 document.querySelectorAll(".tab-btn").forEach(btn => {
