@@ -491,6 +491,21 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-a
         <span class="test-desc">全12種の音程。下がるパターンや2音同時も混ざる。</span>
       </button>
     </div>
+    <p class="subhead">コード当てテスト — 和音を聴いて、コードの種類を当てる(ギターの音)</p>
+    <div class="test-grid">
+      <button class="test-btn" data-test="chord-basic">
+        <span class="test-name">初級</span>
+        <span class="test-desc">メジャー(明るい)かマイナー(暗い)かの2択。響きの基本。</span>
+      </button>
+      <button class="test-btn" data-test="chord-mid">
+        <span class="test-name">中級</span>
+        <span class="test-desc">メジャー・マイナー・セブンス・sus4の4択。</span>
+      </button>
+      <button class="test-btn" data-test="chord-adv">
+        <span class="test-name">上級</span>
+        <span class="test-desc">M7・m7・dim・augも含む8択。耳コピ力が試される。</span>
+      </button>
+    </div>
     <p class="hint" style="margin:16px 0 0">💡 大人からでも伸ばしやすいのは相対音感です。入門→初級→中級と順に進むのがおすすめ。</p>
   </div>
 
@@ -1369,6 +1384,9 @@ const TEST_DEFS = {
   "rel-basic": {title:"相対音感テスト・初級",     gen: genRelBasic},
   "rel-mid":   {title:"相対音感テスト・中級",     gen: genRelMid},
   "rel-adv":   {title:"相対音感テスト・上級",     gen: genRelAdv},
+  "chord-basic":{title:"コード当てテスト・初級", gen: () => genChordQuiz(["maj","min"])},
+  "chord-mid":  {title:"コード当てテスト・中級", gen: () => genChordQuiz(["maj","min","7","sus4"])},
+  "chord-adv":  {title:"コード当てテスト・上級", gen: () => genChordQuiz(["maj","min","7","maj7","m7","sus4","dim","aug"])},
 };
 
 let quiz = null; // {defId, qIndex, correct, current, answered, lastAnswer}
@@ -1431,6 +1449,27 @@ function genRelMid(){
     choices: ivs.map(v => ({label: INTERVAL_NAMES[v], sub: `半音${v}個分`, value: v})),
     answer: iv,
     answerLabel: INTERVAL_NAMES[iv],
+  };
+}
+function genChordQuiz(typeIds){
+  let tid = pick(typeIds);
+  if(quiz && quiz.lastAnswer === tid) tid = pick(typeIds); // 同じ種類の連続を減らす
+  const root = rand(12); // ルートは毎問ランダム(種類の響きだけで判断する)
+  const type = typeById(tid);
+  const midis = chordMidis(root, type.intervals, 48);
+  const notes = [...midis, midis[0] + 12];
+  return {
+    instr: "いま鳴ったコードの種類は?(ルートの音は毎回変わります)",
+    playFn: () => {
+      const t = ctx.currentTime + 0.03;
+      notes.forEach((m, i) => guitarNote(midiToFreq(m), t + i * 0.055, 0.45));
+    },
+    choices: typeIds.map(id => {
+      const ty = typeById(id);
+      return {label: ty.label, sub: "例: C" + ty.suffix, value: id};
+    }),
+    answer: tid,
+    answerLabel: `${type.label}${type.suffix ? "(C" + type.suffix + "型)" : ""}`,
   };
 }
 function genRelAdv(){
